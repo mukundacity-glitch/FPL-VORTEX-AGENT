@@ -91,3 +91,11 @@ export { FplReportMemoryBridge } from "./fpl/fpl-memory-bridge.js";
 export type { FplMemoryCoordinates } from "./fpl/fpl-memory-bridge.js";
 export { FPL_RULES_2026_27, chipRemaining, freshChipInventory } from "./fpl/rules.js";
 export type { BacktestResult, CaptainCandidate, ChipCandidate, ChipInventory, ChipName, ChipPlan, FplAnalysisReport, FplDataSnapshot, FplFixture, FplPlayer, FplPosition, FplSeasonRules, FplTeam, GameweekInfo, HorizonProjection, LineupPlan, PlayerProjection, PriceMovementSignal, ProjectionComponents, SimulationSummary, SquadState, TransferMove, TransferPlan } from "./fpl/types.js";
+
+// Opt-in private championship research; never silently activates canonical draft data.
+export { parseRaceEdition, readRaceEdition } from "./fpl/race-edition.js";
+export type { RaceEdition, RaceWeek } from "./fpl/race-edition.js";
+export { planChampionship } from "./fpl/race-planner.js";
+export type { RaceInput, RaceRival, RaceCalibrationRow, RaceLineup, RaceCandidate, RaceReport } from "./fpl/race-planner.js";
+export { createFplRaceTool } from "./fpl/race-tool.js";
+export type { RacePreferences } from "./fpl/race-tool.js";
