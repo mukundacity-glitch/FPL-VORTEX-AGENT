@@ -21,7 +21,8 @@
     "web:install": "npm --prefix apps/vortex-web install --no-audit --no-fund",
     "web:typecheck": "npm --prefix apps/vortex-web run typecheck",
     "web:build": "npm --prefix apps/vortex-web run build",
-    "check": "npm run typecheck && npm run build && npm test && npm run web:install && npm run web:typecheck && npm run web:build"
+    "check": "npm run typecheck && npm run build && npm test && npm run web:install && npm run web:typecheck && npm run web:build",
+    "fpl:race": "node dist/fpl/race-cli.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.131.0",

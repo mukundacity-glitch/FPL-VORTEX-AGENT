@@ -35,3 +35,10 @@ Vortex distinguishes facts from forecasts. Official/public API data and validate
 ## Future model upgrades
 
 Phase 5 intentionally exposes interfaces rather than hard-coding third-party forecast feeds. Expected-minutes models, bookmaker probabilities, xG providers, press-conference parsers and learned projection models can be added later without changing the browser-chat contract.
+
+## Opt-in championship research
+
+See [Championship research](championship-research.md) for a separate,
+fail-closed canonical-edition decision path covering rival exposure, legal
+hold/transfer/captain search, optional conditional scenario comparisons and
+transparent top-10K benchmark limitations. No automatic production activation.

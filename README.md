@@ -77,3 +77,10 @@ This is an independent project, not an official Ruflo distribution. Architectura
 ## Update strategy
 
 Upstream and dependency changes are monitored automatically. Updates are applied through a branch/PR, validated by type checks, tests, compatibility checks, and review gates, and only then promoted. The goal is to stay current without allowing a bad upstream change to break FPL VORTEX automatically.
+
+## Championship research
+
+The opt-in [championship research engine](docs/championship-research.md) compares
+legal squad decisions using an explicitly selected, verified MY-FPL-DATA draft
+edition. It supports private rival analysis and conditional benchmark scoring;
+it does not activate V6, change existing workflows, or execute FPL transfers.
