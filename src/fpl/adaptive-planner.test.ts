@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AdaptivePlanner, nextFreeTransfers, sellingPrice, type ForecastNode } from "./adaptive-planner.js";
-import { expectedScenarioScore, scoreScenario, optimizeScenarioLineup, type PlayerOutcome } from "./scenario-scoring.js";
-import { LineupOptimizer } from "./lineup-optimizer.js";
-import { snapshot,squadState } from "./test-fixtures.js";
-import type { ChipInventory, DecisionProjection, FplPosition, LineupPlan, SquadState } from "./types.js";
-import { CaptainEngine } from "./captain-engine.js";
+import { AdaptivePlanner, nextFreeTransfers, sellingPrice, type ForecastNode } from "./research/adaptive-planner.js";
+import { expectedScenarioScore, scoreScenario, optimizeScenarioLineup, type PlayerOutcome } from "./research/scenario-scoring.js";
+import { LineupOptimizer } from "./research/lineup-optimizer.js";
+import { snapshot,squadState } from "./research/test-fixtures.js";
+import type { ChipInventory, DecisionProjection, FplPosition, LineupPlan, SquadState } from "./research/types.js";
+import { CaptainEngine } from "./research/captain-engine.js";
 import { FplProjectionEngine } from "./projection-engine.js";
-import { ChipPlanner } from "./chip-planner.js";
+import { ChipPlanner } from "./research/chip-planner.js";
 const empty={wildcard:0,free_hit:0,triple_captain:0,bench_boost:0};
 const disabled:ChipInventory={firstHalf:{...empty},secondHalf:{...empty}};
 function fixture(){const data=snapshot(),squad=squadState(data);const positions=Object.fromEntries(data.players.map(p=>[p.id,p.position])) as Record<number,FplPosition>;const start=[1,4,5,6,11,12,13,14,18,19,20];const line:LineupPlan={gameweek:5,starters:start,bench:[2,15,7,8],captainId:18,viceCaptainId:19,expectedPoints:0};const outcomes=Object.fromEntries(squad.playerIds.map(id=>[id,{appeared:true,playedMinutes:true,points:2}])) as Record<number,PlayerOutcome>;return {data,squad,positions,line,outcomes};}

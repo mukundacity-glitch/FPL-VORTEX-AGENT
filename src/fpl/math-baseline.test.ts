@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ChipPlanner } from "./chip-planner.js";
+import { ChipPlanner } from "./research/chip-planner.js";
 import { FplProjectionEngine } from "./projection-engine.js";
-import { LineupOptimizer } from "./lineup-optimizer.js";
-import { FplMonteCarloSimulator } from "./simulator.js";
-import { TransferOptimizer } from "./transfer-optimizer.js";
-import type { HorizonProjection, LineupPlan } from "./types.js";
-import { snapshot, squadState } from "./test-fixtures.js";
+import { LineupOptimizer } from "./research/lineup-optimizer.js";
+import { FplMonteCarloSimulator } from "./research/simulator.js";
+import { TransferOptimizer } from "./research/transfer-optimizer.js";
+import type { HorizonProjection, LineupPlan } from "./research/types.js";
+import { snapshot, squadState } from "./research/test-fixtures.js";
 
 /* Phase 1 counterexamples are mandatory regression tests in this challenger. */
 test("audit: zero transfer limit must not generate paid or free moves", () => {

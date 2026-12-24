@@ -21,7 +21,6 @@ export function createFplAnalysisTool(intelligence: FplVortexIntelligence): Tool
       if (!Array.isArray(raw.playerIds) || raw.playerIds.length !== 15) throw new Error("squad.playerIds must contain exactly 15 FPL player IDs.");
       const squad: SquadState = {
         playerIds: raw.playerIds.map(Number), bank: Number(raw.bank ?? 0), freeTransfers: Number(raw.freeTransfers ?? 1), chips: validateInventory(raw.chips),
-        ...(raw.lastFreeHitGameweek===null||Number.isInteger(raw.lastFreeHitGameweek)?{lastFreeHitGameweek:raw.lastFreeHitGameweek===null?null:Number(raw.lastFreeHitGameweek)}:{}),
         ...(isRecord(raw.sellingPrices) ? { sellingPrices: Object.fromEntries(Object.entries(raw.sellingPrices).map(([key, value]) => [Number(key), Number(value)])) } : {}),
       };
       const options = isRecord(input.options) ? { horizon: Number(input.options.horizon ?? 6), maxTransfers: Number(input.options.maxTransfers ?? 2) } : undefined;

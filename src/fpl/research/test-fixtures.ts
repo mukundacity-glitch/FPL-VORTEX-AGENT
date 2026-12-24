@@ -1,4 +1,4 @@
-import { freshChipInventory } from "./rules.js";
+import { freshChipInventory } from "../rules.js";
 import type { FplDataSnapshot, FplPlayer, FplPosition, SquadState } from "./types.js";
 
 export function player(id: number, position: FplPosition, teamId: number, boost = 0): FplPlayer {

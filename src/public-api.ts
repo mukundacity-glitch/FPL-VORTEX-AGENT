@@ -91,12 +91,16 @@ export { FplReportMemoryBridge } from "./fpl/fpl-memory-bridge.js";
 export type { FplMemoryCoordinates } from "./fpl/fpl-memory-bridge.js";
 export { FPL_RULES_2026_27, chipRemaining, freshChipInventory } from "./fpl/rules.js";
 export type { BacktestResult, CaptainCandidate, ChipCandidate, ChipInventory, ChipName, ChipPlan, FplAnalysisReport, FplDataSnapshot, FplFixture, FplPlayer, FplPosition, FplSeasonRules, FplTeam, GameweekInfo, HorizonProjection, LineupPlan, PlayerProjection, PriceMovementSignal, ProjectionComponents, SimulationSummary, SquadState, TransferMove, TransferPlan } from "./fpl/types.js";
-// Isolated research challenger. Published production entrypoints are not switched to it.
-export { scoreScenario, expectedScenarioScore, optimizeScenarioLineup } from "./fpl/scenario-scoring.js";
-export type { PlayerOutcome, ScoreScenario, ScenarioScore, ScenarioLineupResult } from "./fpl/scenario-scoring.js";
-export { AdaptivePlanner, nextFreeTransfers, sellingPrice } from "./fpl/adaptive-planner.js";
-export type { PlannerState, ForecastNode, AdaptiveOptions, DecisionAction, DecisionEvaluation, AdaptiveResult } from "./fpl/adaptive-planner.js";
-export type { DecisionProjection } from "./fpl/types.js";
-export { readResearchEdition, requireCanonicalProductionPolicy } from "./fpl/canonical-admission.js";
-export type { CanonicalResearchEdition } from "./fpl/canonical-admission.js";
-export type { DecisionSnapshot, DecisionPlayer } from "./fpl/types.js";
+
+// Research-only APIs. Existing production exports and runtime entrypoints are unchanged.
+export { scoreScenario, expectedScenarioScore, optimizeScenarioLineup } from "./fpl/research/scenario-scoring.js";
+export type { PlayerOutcome, ScoreScenario, ScenarioScore, ScenarioLineupResult } from "./fpl/research/scenario-scoring.js";
+export { AdaptivePlanner, nextFreeTransfers, sellingPrice } from "./fpl/research/adaptive-planner.js";
+export type { PlannerState, ForecastNode, AdaptiveOptions, DecisionAction, DecisionEvaluation, AdaptiveResult } from "./fpl/research/adaptive-planner.js";
+export { TransferOptimizer as ResearchTransferOptimizer } from "./fpl/research/transfer-optimizer.js";
+export { LineupOptimizer as ResearchLineupOptimizer } from "./fpl/research/lineup-optimizer.js";
+export { ChipPlanner as ResearchChipPlanner } from "./fpl/research/chip-planner.js";
+export { FplVortexIntelligence as ResearchFplVortexIntelligence } from "./fpl/research/fpl-intelligence.js";
+export { readResearchEdition, requireCanonicalProductionPolicy } from "./fpl/research/canonical-admission.js";
+export type { CanonicalResearchEdition } from "./fpl/research/canonical-admission.js";
+export type { DecisionProjection, DecisionSnapshot, DecisionPlayer } from "./fpl/research/types.js";

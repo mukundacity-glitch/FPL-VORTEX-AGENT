@@ -1,5 +1,5 @@
 import type { ChipInventory, ChipName, DecisionProjection, DecisionSnapshot, FplSeasonRules, LineupPlan, SquadState, TransferMove } from "./types.js";
-import { FPL_RULES_2026_27, chipRemaining } from "./rules.js";
+import { FPL_RULES_2026_27, chipRemaining } from "../rules.js";
 import { TransferOptimizer } from "./transfer-optimizer.js";
 import { LineupOptimizer } from "./lineup-optimizer.js";
 import { optimizeScenarioLineup, type ScoreScenario } from "./scenario-scoring.js";

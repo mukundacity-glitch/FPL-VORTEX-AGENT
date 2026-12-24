@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { readResearchEdition, requireCanonicalProductionPolicy } from "./canonical-admission.js";
+import { readResearchEdition, requireCanonicalProductionPolicy } from "./research/canonical-admission.js";
 const engine="a".repeat(40);const doc={scope:"historical_v6_research_only",engineCommit:engine,archiveSha256:"b".repeat(64),forecastSha256:"c".repeat(64),season:"2026-27",asOf:"2026-12-18T15:55:00Z",startGameweek:16,throughGameweek:17,players:[{id:1,teamId:1,position:1,price:4.5}],projections:[{playerId:1,gameweeks:[{gameweek:16,coverage:"complete",expectedPoints:4},{gameweek:17,coverage:"blank",expectedPoints:0}]}]};
 const bytes=(x:unknown)=>Buffer.from(JSON.stringify(x));const hash=(x:Uint8Array)=>createHash("sha256").update(x).digest("hex");
 test("canonical draft policy must not activate a live recommendation",()=>assert.throws(()=>requireCanonicalProductionPolicy({canonical_repository:"mukundacity-glitch/MY-FPL-DATA",target_engine:{package:"vortex_math",approved_production_ref:null,approved_production_engine_commit:null},activation:{production_release_enabled:false,consumer_migration_enabled:false}}),/unavailable/));
