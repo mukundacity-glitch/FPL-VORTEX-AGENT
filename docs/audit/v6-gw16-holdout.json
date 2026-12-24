@@ -1,0 +1,90 @@
+{
+  "scope": "one independent settled gameweek; not proof of general superiority or release readiness",
+  "origin_commit": "0e082971ad93f32b4b58216a2d8ce93fb1a29bb7",
+  "origin_time": "2026-12-18T20:55:48Z",
+  "actual_commit": "b5d1c7f2ac6e08d7a887b93b8db164ee4880feaa",
+  "deadline": "2026-12-19T11:00:00Z",
+  "source_sha256": [
+    "dcab3ad64361f2c07b217ad6dd687bf5d0b1086f68efd30390eef5d644999e80",
+    "7d3a8082a5c36184d95fef8acd18a7da857ffd0e819565fa1fd615408f34a129",
+    "174ba6017de5b4ced9302c0cbc97baaf8b9538d7199bd2767ef3ee33a971c2bc"
+  ],
+  "predicted": 683,
+  "matched": 683,
+  "unmatched": [],
+  "actual_only": [
+    684,
+    685,
+    686
+  ],
+  "metrics": {
+    "all_matched": {
+      "v6_xpts": {
+        "n": 683,
+        "mae": 1.0441142020497804,
+        "rmse": 2.1358939343926022,
+        "bias": -0.15688140556368962
+      },
+      "last6_mean_points": {
+        "n": 683,
+        "mae": 1.1266471449487554,
+        "rmse": 2.14565401151725,
+        "bias": -0.008540751586139586
+      },
+      "v6_xmins": {
+        "n": 683,
+        "mae": 11.162518301610541,
+        "rmse": 21.563077819193698,
+        "bias": -0.9019033674963397
+      },
+      "last6_mean_minutes": {
+        "n": 683,
+        "mae": 13.389946315275743,
+        "rmse": 23.588295371696073,
+        "bias": 0.11517813567593949
+      }
+    },
+    "regular_180_minutes": {
+      "v6_xpts": {
+        "n": 365,
+        "mae": 1.7993972602739725,
+        "rmse": 2.813285506745761,
+        "bias": -0.1755068493150685
+      },
+      "last6_mean_points": {
+        "n": 365,
+        "mae": 1.9488584474885844,
+        "rmse": 2.826893029619841,
+        "bias": 0.07031963470319634
+      },
+      "v6_xmins": {
+        "n": 365,
+        "mae": 18.695890410958903,
+        "rmse": 28.015260029500848,
+        "bias": -0.5753424657534246
+      },
+      "last6_mean_minutes": {
+        "n": 365,
+        "mae": 22.78675799086758,
+        "rmse": 30.848617709905124,
+        "bias": 1.3876712328767122
+      }
+    }
+  },
+  "probability": {
+    "appearance": {
+      "n": 683,
+      "probability_mean": 0.3804665246905364,
+      "observed_rate": 0.4538799414348463,
+      "brier": 0.10068508554868531,
+      "log_loss": 0.6445030386960222
+    },
+    "sixty": {
+      "n": 683,
+      "probability_mean": 0.28257202182883,
+      "observed_rate": 0.2986822840409956,
+      "brier": 0.10152015955761529,
+      "log_loss": 1.0071342388473559
+    }
+  }
+}

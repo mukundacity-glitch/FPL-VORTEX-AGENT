@@ -1,0 +1,9 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createHash } from "node:crypto";
+import { readResearchEdition, requireCanonicalProductionPolicy } from "./research/canonical-admission.js";
+const engine="a".repeat(40);const doc={scope:"historical_v6_research_only",engineCommit:engine,archiveSha256:"b".repeat(64),forecastSha256:"c".repeat(64),season:"2026-27",asOf:"2026-12-18T15:55:00Z",startGameweek:16,throughGameweek:17,players:[{id:1,teamId:1,position:1,price:4.5}],projections:[{playerId:1,gameweeks:[{gameweek:16,coverage:"complete",expectedPoints:4},{gameweek:17,coverage:"blank",expectedPoints:0}]}]};
+const bytes=(x:unknown)=>Buffer.from(JSON.stringify(x));const hash=(x:Uint8Array)=>createHash("sha256").update(x).digest("hex");
+test("canonical draft policy must not activate a live recommendation",()=>assert.throws(()=>requireCanonicalProductionPolicy({canonical_repository:"mukundacity-glitch/MY-FPL-DATA",target_engine:{package:"vortex_math",approved_production_ref:null,approved_production_engine_commit:null},activation:{production_release_enabled:false,consumer_migration_enabled:false}}),/unavailable/));
+test("immutable research adapter preserves raw xPts and zero blank; rejects tampering",()=>{const raw=bytes(doc);const edition=readResearchEdition(raw,hash(raw),engine);assert.equal(edition.projections[0]!.gameweeks[0]!.expectedPoints,4);assert.equal(edition.projections[0]!.gameweeks[1]!.expectedPoints,0);assert.throws(()=>readResearchEdition(raw,"0".repeat(64),engine),/checksum/);});
+test("canonical pending, duplicate or incomplete data is not silently zero-filled",()=>{for(const mutate of [(d:typeof doc)=>{d.projections[0]!.gameweeks[1]!.coverage="pending";},(d:typeof doc)=>{d.players.push(d.players[0]!);},(d:typeof doc)=>{d.projections[0]!.gameweeks.pop();}]){const d=structuredClone(doc);mutate(d);const raw=bytes(d);assert.throws(()=>readResearchEdition(raw,hash(raw),engine));}});
