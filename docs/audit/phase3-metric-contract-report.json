@@ -1,0 +1,20 @@
+{
+  "scope": "historical_v6_research_metrics",
+  "engineCommit": "441af34f959830d9317bbeaf5141b14411fed2eb",
+  "editionSha256": "0a3ebe8b6aa39b39a08c3db17754ae514af6c112167cec5688d55e1a4aee12b8",
+  "players": 683,
+  "gameweeks": [
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "playerGameweeks": 3415,
+  "teamFixtureSides": 100,
+  "fixtureRows": 3415,
+  "incoherentMinuteRows": 250,
+  "jointRiskAvailable": false,
+  "exactWeeklyAggregation": true,
+  "allFixtureIdentitiesChecked": true
+}

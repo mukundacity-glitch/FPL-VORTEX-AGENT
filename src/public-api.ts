@@ -104,3 +104,7 @@ export { FplVortexIntelligence as ResearchFplVortexIntelligence } from "./fpl/re
 export { readResearchEdition, requireCanonicalProductionPolicy } from "./fpl/research/canonical-admission.js";
 export type { CanonicalResearchEdition } from "./fpl/research/canonical-admission.js";
 export type { DecisionProjection, DecisionSnapshot, DecisionPlayer } from "./fpl/research/types.js";
+export { evaluatePairedRisk } from "./fpl/research/paired-risk.js";
+export type { EvaluatedPlanWeek, PairedOutcomeWeek, PairedOutcomePath, RankCohortEvidence, PairedRiskResult } from "./fpl/research/paired-risk.js";
+export { readCanonicalResearchMetrics, minuteProbabilityCoherent } from "./fpl/research/canonical-metrics.js";
+export type { CanonicalMetricEdition, CanonicalFixtureMetrics, CanonicalWeeklyMetrics, CanonicalTeamFixtureMetrics } from "./fpl/research/canonical-metrics.js";
