@@ -1,45 +1,27 @@
-import type { FplDataSnapshot, HorizonProjection, LineupPlan, PlayerProjection } from "./types.js";
+import type { DecisionSnapshot, DecisionProjection, LineupPlan } from "./types.js";
 
-function projectionFor(map: Map<number, HorizonProjection>, playerId: number, gameweek: number): PlayerProjection | undefined {
-  return map.get(playerId)?.gameweeks.find((p) => p.gameweek === gameweek);
-}
-
+/** Deterministic XI+c scorer. No bench/vice EV is fabricated without appearance scenarios. */
 export class LineupOptimizer {
-  public optimize(snapshot: FplDataSnapshot, squadIds: readonly number[], projections: readonly HorizonProjection[], gameweek: number): LineupPlan {
-    const playerMap = new Map(snapshot.players.map((p) => [p.id, p]));
-    const projectionMap = new Map(projections.map((p) => [p.playerId, p]));
-    const squad = squadIds.map((id) => playerMap.get(id)).filter((p) => p !== undefined);
-    if (squad.length !== 15) throw new Error(`Expected a 15-player squad, received ${squad.length}.`);
-
-    const byPosition = (position: number) => squad
-      .filter((p) => p.position === position)
-      .sort((a, b) => (projectionFor(projectionMap, b.id, gameweek)?.expectedPoints ?? 0) - (projectionFor(projectionMap, a.id, gameweek)?.expectedPoints ?? 0));
-    const keepers = byPosition(1); const defenders = byPosition(2); const mids = byPosition(3); const forwards = byPosition(4);
-    if (keepers.length !== 2 || defenders.length !== 5 || mids.length !== 5 || forwards.length !== 3) throw new Error("Squad has an invalid FPL positional structure.");
-
-    const starters = [keepers[0]!.id, ...defenders.slice(0, 3).map((p) => p.id), ...mids.slice(0, 2).map((p) => p.id), forwards[0]!.id];
-    const selected = new Set(starters);
-    const remaining = squad.filter((p) => !selected.has(p.id) && p.position !== 1)
-      .sort((a, b) => (projectionFor(projectionMap, b.id, gameweek)?.expectedPoints ?? 0) - (projectionFor(projectionMap, a.id, gameweek)?.expectedPoints ?? 0));
-    while (starters.length < 11) {
-      const candidate = remaining.shift();
-      if (!candidate) break;
-      starters.push(candidate.id); selected.add(candidate.id);
-    }
-    const bench = squad.filter((p) => !selected.has(p.id))
-      .sort((a, b) => {
-        if (a.position === 1) return -1;
-        if (b.position === 1) return 1;
-        return (projectionFor(projectionMap, b.id, gameweek)?.expectedPoints ?? 0) - (projectionFor(projectionMap, a.id, gameweek)?.expectedPoints ?? 0);
-      }).map((p) => p.id);
-    const ranked = starters.slice().sort((a, b) => {
-      const pa = projectionFor(projectionMap, a, gameweek); const pb = projectionFor(projectionMap, b, gameweek);
-      const scoreA = (pa?.expectedPoints ?? 0) + (pa?.ceiling ?? 0) * 0.10 - (pa?.risk ?? 1) * 0.6;
-      const scoreB = (pb?.expectedPoints ?? 0) + (pb?.ceiling ?? 0) * 0.10 - (pb?.risk ?? 1) * 0.6;
-      return scoreB - scoreA;
-    });
-    const base = starters.reduce((sum, id) => sum + (projectionFor(projectionMap, id, gameweek)?.expectedPoints ?? 0), 0);
-    const captain = ranked[0]!;
-    return { gameweek, starters, bench, captainId: captain, viceCaptainId: ranked[1] ?? captain, expectedPoints: base + (projectionFor(projectionMap, captain, gameweek)?.expectedPoints ?? 0) };
+  public prepare(snapshot:DecisionSnapshot,projections:readonly DecisionProjection[],gameweek:number):(squadIds:readonly number[])=>LineupPlan {
+    const players=new Map(snapshot.players.map(p=>[p.id,p]));
+    const points=new Map(projections.map(p=>[p.playerId,p.gameweeks.find(g=>g.gameweek===gameweek)?.expectedPoints]));
+    const score=(id:number)=>{const v=points.get(id);if(v===undefined||!Number.isFinite(v))throw new Error(`Missing forecast for player ${id} GW${gameweek}`);return v;};
+    const order=(a:number,b:number)=>score(b)-score(a)||a-b;
+    return (ids)=>{
+      if(ids.length!==15||new Set(ids).size!==15||ids.some(id=>!players.has(id)))throw new Error("Expected 15 unique known players");
+      const by=(pos:number)=>ids.filter(id=>players.get(id)!.position===pos).sort(order);
+      const g=by(1),d=by(2),m=by(3),f=by(4);if(g.length!==2||d.length!==5||m.length!==5||f.length!==3)throw new Error("Invalid positional structure");
+      let best:LineupPlan|undefined;
+      for(let nd=3;nd<=5;nd++)for(let nm=2;nm<=5;nm++){
+        const nf=10-nd-nm;if(nf<1||nf>3)continue;
+        const starters=[g[0]!,...d.slice(0,nd),...m.slice(0,nm),...f.slice(0,nf)];
+        const ranked=[...starters].sort(order);const cap=ranked[0]!,vice=ranked[1]!;
+        const value=starters.reduce((sum,id)=>sum+score(id),0)+score(cap);
+        const bench=[g[1]!,...ids.filter(id=>id!==g[1]&&!starters.includes(id)).sort(order)];
+        if(!best||value>best.expectedPoints+1e-9)best={gameweek,starters,bench,captainId:cap,viceCaptainId:vice,expectedPoints:value};
+      }
+      if(!best)throw new Error("No legal lineup");return best;
+    };
   }
+  public optimize(snapshot:DecisionSnapshot,squadIds:readonly number[],projections:readonly DecisionProjection[],gameweek:number):LineupPlan{return this.prepare(snapshot,projections,gameweek)(squadIds);}
 }

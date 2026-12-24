@@ -8,21 +8,20 @@ import { TransferOptimizer } from "./transfer-optimizer.js";
 import type { HorizonProjection, LineupPlan } from "./types.js";
 import { snapshot, squadState } from "./test-fixtures.js";
 
-/* Phase 1 characterization: intentionally failing TODOs document known defects.
- * Remove TODO only when the corresponding algorithm is repaired. */
-test("audit: zero transfer limit must not generate paid or free moves", { todo: "baseline defect: maxTransfers=0 ignored" }, () => {
+/* Phase 1 counterexamples are mandatory regression tests in this challenger. */
+test("audit: zero transfer limit must not generate paid or free moves", () => {
   const data = snapshot(); const squad = squadState(data);
   const projections = new FplProjectionEngine().projectHorizon(data, [5, 6, 7]);
   const plans = new TransferOptimizer().optimize(data, squad, projections, 0);
   assert.ok(plans.every(plan => plan.moves.length === 0));
 });
-test("audit: roll must remain an explicit candidate", { todo: "baseline defect: no roll candidate" }, () => {
+test("audit: roll must remain an explicit candidate", () => {
   const data = snapshot(); const squad = squadState(data);
   const projections = new FplProjectionEngine().projectHorizon(data, [5, 6, 7]);
   const plans = new TransferOptimizer().optimize(data, squad, projections, 2);
   assert.ok(plans.some(plan => plan.moves.length === 0));
 });
-test("audit: unconditional xPts must be preserved in simulation mean", { todo: "baseline defect: availability applied twice" }, () => {
+test("audit: unconditional xPts must be preserved in simulation mean", () => {
   const data = snapshot();
   const base = new FplProjectionEngine().projectPlayer(data, data.players[0]!, 5);
   const projection = { ...base, expectedMinutes: 45, expectedPoints: 4, standardDeviation: 0 };
@@ -39,7 +38,7 @@ function controlledProjections(points: Readonly<Record<number, number>>, gamewee
   });
 }
 
-test("audit: bench-only upgrade must not be credited as starting XI points", {todo: "baseline defect: entire squad player value counted"}, () => {
+test("audit: bench-only upgrade must not be credited as starting XI points", () => {
   const data = snapshot(); const squad = squadState(data);
   data.players[2]!.teamId = 6;
   const projections = controlledProjections({1: 10, 2: 0, 3: 2});
@@ -53,7 +52,7 @@ test("audit: bench-only upgrade must not be credited as starting XI points", {to
   assert.equal(plan.expectedGain, after - baseline - plan.pointsHit);
 });
 
-test("audit: unverified selling price cannot fund a claimed feasible transfer", {todo: "baseline defect: market price substituted"}, () => {
+test("audit: unverified selling price cannot fund a claimed feasible transfer", () => {
   const data = snapshot(); const initial = squadState(data);
   const squad = {...initial, bank: 0, sellingPrices: {}};
   const projections = controlledProjections({1: 2, 2: 0, 3: 12});
@@ -61,7 +60,7 @@ test("audit: unverified selling price cannot fund a claimed feasible transfer", 
   assert.ok(plans.every(p => p.moves.length === 0), "no exact selling prices are available");
 });
 
-test("audit: cheaper incoming player must remain eligible when top-scoring candidates exceed budget", {todo: "baseline defect: score-only pool cutoff"}, () => {
+test("audit: cheaper incoming player must remain eligible when top-scoring candidates exceed budget", () => {
   const data = snapshot(); const s = squadState(data);
   // The 13 available defenders consist of 12 expensive players and one feasible upgrade.
   const extra = Array.from({length: 12}, (_, i) => ({...data.players[3]!, id: 100+i, teamId: 6, price: 12}));
@@ -79,7 +78,7 @@ test("audit: cheaper incoming player must remain eligible when top-scoring candi
   assert.ok(plans.some(p=>p.moves.some(m=>m.outPlayerId===4 && m.inPlayerId===112)));
 });
 
-test("audit: chip schedule maximizes joint known gains rather than greedy first pick", {todo: "baseline defect: greedy assignment"}, () => {
+test("audit: chip schedule maximizes joint known gains rather than greedy first pick", () => {
   const data = snapshot(); const s = squadState(data);
   const squad = {...s, chips:{firstHalf:{wildcard:1,free_hit:1,triple_captain:0,bench_boost:0},secondHalf:s.chips.secondHalf}};
   const lineups: LineupPlan[] = [5,6].map(gameweek=>({gameweek,starters:[],bench:[],captainId:1,viceCaptainId:2,expectedPoints:0}));
@@ -88,7 +87,7 @@ test("audit: chip schedule maximizes joint known gains rather than greedy first 
   assert.equal(plan.schedule.reduce((sum,p)=>sum+p.expectedGain,0),17);
 });
 
-test("audit: transfer plan gain must include a new captain's additional points", {todo: "baseline defect: captain change omitted"}, () => {
+test("audit: transfer plan gain must include a new captain's additional points", () => {
   const data = snapshot(); const squad = squadState(data);
   data.players[2]!.teamId=6;
   const projections = controlledProjections({1:8,2:1,3:12});
@@ -101,3 +100,5 @@ test("audit: transfer plan gain must include a new captain's additional points",
   assert.equal(after.captainId,3);
   assert.equal(plan.expectedGain,after.expectedPoints-before.expectedPoints-plan.pointsHit);
 });
+
+test("invalid sale price above market is rejected, not counted as transfer funding",()=>{const data=snapshot(),state=squadState(data);const s={...state,sellingPrices:{...state.sellingPrices,1:99}};assert.throws(()=>new TransferOptimizer().optimize(data,s,controlledProjections({})),/Invalid selling price/);});

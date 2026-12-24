@@ -1,0 +1,109 @@
+{
+  "actualHoldout": {
+    "gameweek": 16,
+    "rollPoints": 82,
+    "challengerPoints": 88,
+    "sourceSha256": "174ba6017de5b4ced9302c0cbc97baaf8b9538d7199bd2767ef3ee33a971c2bc",
+    "scope": "one constructed-squad settled week; not historical manager backtest"
+  },
+  "scope": "historical research, constructed test squad, not live recommendation",
+  "edition_sha256": "0532b547a252f56aa0c2db2a50f1a0eab4a6af265b3a5beb7684020057ec26f9",
+  "engineCommit": "441af34f959830d9317bbeaf5141b14411fed2eb",
+  "players": 683,
+  "gameweeks": [
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "marketPriceAssumption": "all owned tested selling prices equal archived market, NOT actual historical manager prices",
+  "startingSquad": [
+    572,
+    385,
+    539,
+    534,
+    115,
+    330,
+    305,
+    124,
+    183,
+    339,
+    45,
+    127,
+    223,
+    271,
+    249
+  ],
+  "startingBank": 23.6,
+  "baselineDiscountedXIPlusCaptain": 233.73782900000003,
+  "best": {
+    "moves": [
+      {
+        "outPlayerId": 127,
+        "inPlayerId": 426
+      },
+      {
+        "outPlayerId": 271,
+        "inPlayerId": 411
+      }
+    ],
+    "cost": 17.2,
+    "pointsHit": 4,
+    "expectedGain": 7.538009000000017,
+    "riskAdjustedGain": 7.538009000000017,
+    "resultingBank": 6.4,
+    "resultingPlayerIds": [
+      572,
+      385,
+      539,
+      534,
+      115,
+      330,
+      305,
+      124,
+      183,
+      339,
+      45,
+      223,
+      249,
+      426,
+      411
+    ]
+  },
+  "roll": {
+    "moves": [],
+    "cost": 0,
+    "pointsHit": 0,
+    "expectedGain": 0,
+    "riskAdjustedGain": 0,
+    "resultingBank": 23.6,
+    "resultingPlayerIds": [
+      572,
+      385,
+      539,
+      534,
+      115,
+      330,
+      305,
+      124,
+      183,
+      339,
+      45,
+      127,
+      223,
+      271,
+      249
+    ]
+  },
+  "verifiedPlans": 10,
+  "search": {
+    "method": "starting_xi_plus_captain",
+    "legalSingles": 2751,
+    "evaluatedCombinations": 4000,
+    "combinationSearchLimited": true,
+    "unverifiedSaleIds": []
+  },
+  "runtimeMs": 1989.7032639999998,
+  "productionBlocked": true
+}

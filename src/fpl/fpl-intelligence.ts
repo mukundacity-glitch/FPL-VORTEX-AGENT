@@ -38,7 +38,7 @@ export class FplVortexIntelligence {
 
   private validateSquad(snapshot: FplDataSnapshot, squad: SquadState): void {
     if (squad.playerIds.length !== this.rules.squadSize || new Set(squad.playerIds).size !== this.rules.squadSize) throw new Error("Squad must contain 15 unique players.");
-    if (squad.bank < 0) throw new Error("Squad bank cannot be negative.");
+    if (!Number.isFinite(squad.bank) || squad.bank < 0) throw new Error("Squad bank cannot be negative.");
     const map = new Map(snapshot.players.map((p) => [p.id, p]));
     const players = squad.playerIds.map((id) => map.get(id));
     if (players.some((p) => p === undefined)) throw new Error("Squad contains player IDs not present in the FPL snapshot.");
@@ -49,14 +49,15 @@ export class FplVortexIntelligence {
     if ([...clubs.values()].some((count) => count > this.rules.maxPlayersPerClub)) throw new Error(`Squad exceeds the ${this.rules.maxPlayersPerClub}-players-per-club limit.`);
   }
 
-  private budget(snapshot: FplDataSnapshot, squad: SquadState): number {
-    const map = new Map(snapshot.players.map((p) => [p.id, p]));
-    return squad.playerIds.reduce((sum, id) => sum + (squad.sellingPrices?.[id] ?? map.get(id)?.price ?? 0), 0) + squad.bank;
+  private budget(squad: SquadState): number | null {
+    const prices=squad.playerIds.map(id=>squad.sellingPrices?.[id]);
+    if(prices.some(p=>p===undefined||!Number.isFinite(p)||p<0))return null;
+    return prices.reduce<number>((sum,p)=>sum+p!,squad.bank);
   }
 
-  private squadScore(playerIds: readonly number[], projections: readonly HorizonProjection[]): number {
-    const map = new Map(projections.map((p) => [p.playerId, p.riskAdjustedPoints]));
-    return playerIds.reduce((sum, id) => sum + (map.get(id) ?? 0), 0);
+  private squadScore(snapshot:FplDataSnapshot,playerIds:readonly number[],projections:readonly HorizonProjection[]):number {
+    const weeks=[...new Set(projections.flatMap(p=>p.gameweeks.map(g=>g.gameweek)))].sort((a,b)=>a-b);
+    return weeks.reduce((sum,gw,index)=>sum+this.lineup.optimize(snapshot,playerIds,projections,gw).expectedPoints*0.9**index,0);
   }
 
   private projectionsFrom(projections: readonly HorizonProjection[], fromGameweek: number): HorizonProjection[] {
@@ -83,9 +84,10 @@ export class FplVortexIntelligence {
     const first = lineups[0]!;
     const captainCandidates = this.captain.rank(snapshot, first.starters, projections, first.gameweek, options.captainMode ?? "balanced");
     const transferPlans = this.transfer.optimize(snapshot, squad, projections, options.maxTransfers ?? 2);
-    const totalBudget = this.budget(snapshot, squad);
+    const totalBudget = this.budget(squad);
     const freeHitGain: Record<number, number> = {}; const wildcardGain: Record<number, number> = {};
-    for (const gw of gameweeks) {
+    for (const gw of totalBudget===null?[]:gameweeks) {
+      if(totalBudget===null)break;
       const singleGwSquad = this.squadOptimizer.optimize(snapshot, projections, totalBudget, gw);
       const currentLine = lineups.find((line) => line.gameweek === gw);
       if (singleGwSquad && currentLine) {
@@ -94,14 +96,15 @@ export class FplVortexIntelligence {
       }
       const futureProjections = this.projectionsFrom(projections, gw);
       const wildcard = this.squadOptimizer.optimize(snapshot, futureProjections, totalBudget);
-      const currentScore = this.squadScore(squad.playerIds, futureProjections);
-      if (wildcard) wildcardGain[gw] = Math.max(0, wildcard.score - currentScore);
+      const currentScore = this.squadScore(snapshot,squad.playerIds, futureProjections);
+      if (wildcard) wildcardGain[gw] = Math.max(0, this.squadScore(snapshot,wildcard.playerIds,futureProjections) - currentScore);
     }
     const chipPlan = this.chips.plan({ squad, gameweeks, lineups, projections, freeHitGainByGameweek: freeHitGain, wildcardGainByGameweek: wildcardGain });
     const signals = await this.signals.collect(snapshot);
     const signalWarnings = signals.filter((signal) => signal.reliability >= 0.65 && signal.playerId !== undefined && squad.playerIds.includes(signal.playerId)).map((signal) => `${signal.kind}: ${signal.text}`);
     const warnings = [...dataWarnings, ...signalWarnings];
-    if (!squad.sellingPrices) warnings.push("Exact selling prices were not supplied; budget calculations use current market prices as an approximation.");
+    if (totalBudget===null) warnings.push("Exact selling prices incomplete; only transfers with verified sale values are evaluated; Wildcard and Free Hit gains withheld.");
+    warnings.push("Research scoring: XI and captain only; no calibrated autosub, dynamic FT, or joint chip/transfer recommendation without verified future scenarios.");
     if (squad.freeTransfers > this.rules.maxRolledFreeTransfers) warnings.push(`Free transfers were capped at ${this.rules.maxRolledFreeTransfers} by the ${this.rules.season} rules profile.`);
     return { generatedAt: new Date().toISOString(), currentGameweek: first.gameweek, horizon: gameweeks, lineup: first, captainCandidates, transferPlans, chipPlan, projections: projections.filter((p) => squad.playerIds.includes(p.playerId)), warnings };
   }

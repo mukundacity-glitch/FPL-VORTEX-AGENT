@@ -37,5 +37,6 @@ export function snapshot(): FplDataSnapshot {
 
 export function squadState(data: FplDataSnapshot): SquadState {
   const choose = (position: FplPosition, count: number) => data.players.filter((p) => p.position === position).slice(0, count).map((p) => p.id);
-  return { playerIds: [...choose(1, 2), ...choose(2, 5), ...choose(3, 5), ...choose(4, 3)], bank: 8, freeTransfers: 1, chips: freshChipInventory() };
+  const playerIds = [...choose(1, 2), ...choose(2, 5), ...choose(3, 5), ...choose(4, 3)];
+  return { playerIds, bank: 8, freeTransfers: 1, chips: freshChipInventory(), sellingPrices: Object.fromEntries(data.players.filter(p=>playerIds.includes(p.id)).map(p=>[p.id,p.price])) };
 }

@@ -10,15 +10,10 @@ export class CaptainEngine {
       const player = playerMap.get(playerId);
       const projection = projectionMap.get(playerId)?.gameweeks.find((p) => p.gameweek === gameweek);
       if (!player || !projection) return null;
-      const ownership = player.selectedByPercent / 100;
-      const base = projection.expectedPoints + projection.ceiling * 0.16 - projection.risk * 1.1;
-      const modeAdjustment = mode === "upside"
-        ? projection.ceiling * 0.16
-        : mode === "differential"
-          ? (1 - ownership) * 1.6 + projection.ceiling * 0.08
-          : ownership * 0.25;
-      return { playerId, expectedPoints: projection.expectedPoints, ceiling: projection.ceiling, risk: projection.risk, captainScore: base + modeAdjustment };
+      // Rank by unconditional expected points. No uncalibrated ownership reward.
+      // Rank-aware modes require a verified paired cohort scenario model.
+      return { playerId, expectedPoints: projection.expectedPoints, ceiling: projection.ceiling, risk: projection.risk, captainScore: projection.expectedPoints };
     }).filter((candidate): candidate is CaptainCandidate => candidate !== null)
-      .sort((a, b) => b.captainScore - a.captainScore);
+      .sort((a, b) => b.captainScore - a.captainScore || (projectionMap.get(b.playerId)?.gameweeks.find(p=>p.gameweek===gameweek)?.expectedMinutes??0)-(projectionMap.get(a.playerId)?.gameweeks.find(p=>p.gameweek===gameweek)?.expectedMinutes??0) || a.playerId-b.playerId);
   }
 }

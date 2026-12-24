@@ -13,7 +13,7 @@ export class FplReportMemoryBridge {
     const content = [
       `FPL Vortex analysis for GW${report.currentGameweek}; horizon ${report.horizon.join(",")}.`,
       captain ? `Captain recommendation: player ${captain.playerId}, score ${captain.captainScore.toFixed(2)}, xP ${captain.expectedPoints.toFixed(2)}.` : "No captain recommendation.",
-      transfer ? `Top transfer plan: ${transfer.moves.map((move) => `${move.outPlayerId}->${move.inPlayerId}`).join(", ")}; risk-adjusted gain ${transfer.riskAdjustedGain.toFixed(2)}.` : "No positive transfer plan identified.",
+      transfer?.moves.length ? `Top transfer plan: ${transfer.moves.map((move) => `${move.outPlayerId}->${move.inPlayerId}`).join(", ")}; risk-adjusted gain ${transfer.riskAdjustedGain.toFixed(2)}.` : "Roll is the best evaluated action or no affordable move was verified.",
       chip ? `Top chip candidate: ${chip.chip} in GW${chip.gameweek}, expected gain ${chip.expectedGain.toFixed(2)}.` : "No chip candidate.",
       report.warnings.length ? `Warnings: ${report.warnings.join(" | ")}` : "Warnings: none.",
     ].join("\n");

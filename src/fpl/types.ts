@@ -19,8 +19,10 @@ export interface FplSeasonRules {
 export interface ChipInventory { firstHalf: Readonly<Record<ChipName, number>>; secondHalf: Readonly<Record<ChipName, number>>; }
 export interface SquadState {
   playerIds: readonly number[]; bank: number; freeTransfers: number; chips: ChipInventory;
-  /** Exact selling prices in £m when known. Current market price is used only as a fallback. */
+  /** Exact selling prices in £m when known. Unknown values cannot fund a move. */
   sellingPrices?: Readonly<Record<number, number>>;
+  /** Actual last Free Hit GW, null if never used; unknown if omitted. */
+  lastFreeHitGameweek?: number | null;
 }
 export interface ProjectionComponents { appearance: number; attack: number; cleanSheet: number; saves: number; bonus: number; defensiveContribution: number; fixtureAdjustment: number; }
 export interface PlayerProjection {
@@ -28,13 +30,16 @@ export interface PlayerProjection {
   standardDeviation: number; risk: number; components: ProjectionComponents;
 }
 export interface HorizonProjection { playerId: number; gameweeks: PlayerProjection[]; weightedPoints: number; riskAdjustedPoints: number; }
+export type DecisionPlayer = Pick<FplPlayer,"id"|"teamId"|"position"|"price">;
+export interface DecisionSnapshot { players:readonly DecisionPlayer[]; }
+export interface DecisionProjection { playerId:number; gameweeks:readonly { gameweek:number; expectedPoints:number }[]; }
 export interface LineupPlan { gameweek: number; starters: number[]; bench: number[]; captainId: number; viceCaptainId: number; expectedPoints: number; }
 export interface CaptainCandidate { playerId: number; expectedPoints: number; ceiling: number; risk: number; captainScore: number; }
 export interface TransferMove { outPlayerId: number; inPlayerId: number; }
 export interface TransferPlan { moves: TransferMove[]; cost: number; pointsHit: number; expectedGain: number; riskAdjustedGain: number; resultingBank: number; resultingPlayerIds: number[]; }
 export interface ChipCandidate { chip: ChipName; gameweek: number; expectedGain: number; rationale: string; }
 export interface ChipPlan { recommended: ChipCandidate | null; schedule: ChipCandidate[]; candidates: ChipCandidate[]; }
-export interface SimulationSummary { playerId: number; gameweek: number; mean: number; p10: number; p50: number; p90: number; haulProbability: number; blankProbability: number; }
+export interface SimulationSummary { calibrated?: false; method?: "unconditional_gaussian_sensitivity"; playerId: number; gameweek: number; mean: number; p10: number; p50: number; p90: number; haulProbability: number; blankProbability: number; }
 export interface PriceMovementSignal { playerId: number; priceChange: number; netTransfers: number; direction: "rise" | "fall" | "flat"; pressure: number; }
 export interface BacktestResult { observations: number; mae: number; rmse: number; bias: number; }
 export interface FplAnalysisReport {
